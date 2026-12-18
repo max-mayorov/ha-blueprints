@@ -1,0 +1,413 @@
+blueprint:
+  name: ZHA - Philips Hue Dimmer Switch v2 (RWL022) - all buttons
+  description: >-
+    Assign an action to a short press, double press and long press of each of the
+    four buttons on a Philips Hue Dimmer Switch v2 (RWL022) paired with ZHA.
+    Every action has its own optional conditions: the action only runs when all of
+    them pass. Leave conditions empty to always run the action.
+    Long press fires once per hold (the repeated hold events sent while the button
+    stays down are ignored until it is released).
+  domain: automation
+  author: Max
+  source_url: https://github.com/max-mayorov/ha-blueprints/blob/main/blueprints/automation/hue_dimmer_rwl022_zha.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    remote:
+      name: Remote
+      description: The Hue Dimmer Switch v2 (RWL022) paired with ZHA.
+      selector:
+        device:
+          filter:
+            - integration: zha
+              model: RWL022
+    on_button:
+      name: On button
+      icon: mdi:power
+      collapsed: true
+      input:
+        on_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        on_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        on_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        on_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        on_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        on_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    up_button:
+      name: Brighten button (up)
+      icon: mdi:brightness-7
+      collapsed: true
+      input:
+        up_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        up_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        up_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        up_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        up_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        up_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    down_button:
+      name: Dim button (down)
+      icon: mdi:brightness-5
+      collapsed: true
+      input:
+        down_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        down_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        down_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        down_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        down_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        down_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    off_button:
+      name: Off / Hue button
+      icon: mdi:power-off
+      collapsed: true
+      input:
+        off_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        off_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        off_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        off_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        off_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        off_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+
+# single: a press arriving while an action is still running is ignored.
+# This is also what swallows the repeated hold events during a long press.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: event
+    id: on_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_short_release
+  - trigger: event
+    id: on_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_double_press
+  - trigger: event
+    id: on_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_hold
+  - trigger: event
+    id: up_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_short_release
+  - trigger: event
+    id: up_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_double_press
+  - trigger: event
+    id: up_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_hold
+  - trigger: event
+    id: down_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_short_release
+  - trigger: event
+    id: down_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_double_press
+  - trigger: event
+    id: down_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_hold
+  - trigger: event
+    id: off_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_short_release
+  - trigger: event
+    id: off_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_double_press
+  - trigger: event
+    id: off_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_hold
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: on_short
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input on_short_conditions
+            then: !input on_short_action
+      - conditions:
+          - condition: trigger
+            id: on_double
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input on_double_conditions
+            then: !input on_double_action
+      - conditions:
+          - condition: trigger
+            id: on_long
+        sequence:
+          - parallel:
+              - sequence:
+                  - if:
+                      - condition: and
+                        conditions: !input on_long_conditions
+                    then: !input on_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'on_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: on_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: up_short
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input up_short_conditions
+            then: !input up_short_action
+      - conditions:
+          - condition: trigger
+            id: up_double
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input up_double_conditions
+            then: !input up_double_action
+      - conditions:
+          - condition: trigger
+            id: up_long
+        sequence:
+          - parallel:
+              - sequence:
+                  - if:
+                      - condition: and
+                        conditions: !input up_long_conditions
+                    then: !input up_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'up_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: up_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: down_short
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input down_short_conditions
+            then: !input down_short_action
+      - conditions:
+          - condition: trigger
+            id: down_double
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input down_double_conditions
+            then: !input down_double_action
+      - conditions:
+          - condition: trigger
+            id: down_long
+        sequence:
+          - parallel:
+              - sequence:
+                  - if:
+                      - condition: and
+                        conditions: !input down_long_conditions
+                    then: !input down_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'down_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: down_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: off_short
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input off_short_conditions
+            then: !input off_short_action
+      - conditions:
+          - condition: trigger
+            id: off_double
+        sequence:
+          - if:
+              - condition: and
+                conditions: !input off_double_conditions
+            then: !input off_double_action
+      - conditions:
+          - condition: trigger
+            id: off_long
+        sequence:
+          - parallel:
+              - sequence:
+                  - if:
+                      - condition: and
+                        conditions: !input off_long_conditions
+                    then: !input off_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'off_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: off_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
