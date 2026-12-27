@@ -1,0 +1,621 @@
+blueprint:
+  name: ZHA - Philips Hue Tap Dial Switch (RDM002) - dial modes and all buttons
+  description: >-
+    Philips Hue Tap Dial Switch (RDM002) paired with ZHA. The dial controls
+    brightness (lights) or volume (media players), and the last pressed button
+    decides which: each of the four buttons has its own dial targets.
+    Every button also has a short, double and long press action, each with its own
+    optional conditions.
+
+    The dial mode is kept in a dropdown helper (input_select) with four options,
+    one per button, in order. Create it first under Settings > Devices & services >
+    Helpers; name the options as you like.
+    A button without dial targets never changes the mode, so it can be used for
+    actions only.
+  domain: automation
+  author: Max
+  source_url: https://github.com/max-mayorov/ha-blueprints/blob/main/blueprints/automation/hue_tap_dial_rdm002_zha.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    remote:
+      name: Tap dial
+      description: The Hue Tap Dial Switch (RDM002) paired with ZHA.
+      selector:
+        device:
+          filter:
+            - integration: zha
+              model: RDM002
+    mode_helper:
+      name: Dial mode helper
+      description: >-
+        Dropdown helper with (at least) four options. Option 1 = button 1, and so on.
+        Use a separate helper for every tap dial.
+      selector:
+        entity:
+          filter:
+            - domain: input_select
+    dial_settings:
+      name: Dial settings
+      icon: mdi:rotate-right
+      collapsed: true
+      input:
+        brightness_speed:
+          name: Brightness speed
+          description: 100% follows the dial as is, about 3% brightness per click when turned slowly. Turning faster takes bigger steps.
+          default: 100
+          selector:
+            number:
+              min: 10
+              max: 300
+              step: 10
+              unit_of_measurement: "%"
+        volume_speed:
+          name: Volume speed
+          description: 100% is about 3% volume per click when turned slowly.
+          default: 50
+          selector:
+            number:
+              min: 10
+              max: 300
+              step: 10
+              unit_of_measurement: "%"
+        max_volume:
+          name: Maximum volume
+          description: The dial never raises the volume above this.
+          default: 100
+          selector:
+            number:
+              min: 5
+              max: 100
+              step: 5
+              unit_of_measurement: "%"
+        dim_to_off:
+          name: Dimming can switch lights off
+          description: When off, the dial stops at the lowest brightness. Turning right always switches the lights on.
+          default: false
+          selector:
+            boolean: {}
+    button_1:
+      name: Button 1 (one dot)
+      icon: mdi:numeric-1-circle
+      collapsed: true
+      input:
+        b1_dial_targets:
+          name: Dial controls
+          description: Lights and/or media players the dial controls after this button was pressed. Leave empty to keep the dial on its current mode.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain:
+                    - light
+                    - media_player
+        b1_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        b1_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        b1_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        b1_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        b1_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        b1_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    button_2:
+      name: Button 2 (two dots)
+      icon: mdi:numeric-2-circle
+      collapsed: true
+      input:
+        b2_dial_targets:
+          name: Dial controls
+          description: Lights and/or media players the dial controls after this button was pressed. Leave empty to keep the dial on its current mode.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain:
+                    - light
+                    - media_player
+        b2_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        b2_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        b2_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        b2_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        b2_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        b2_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    button_3:
+      name: Button 3 (three dots)
+      icon: mdi:numeric-3-circle
+      collapsed: true
+      input:
+        b3_dial_targets:
+          name: Dial controls
+          description: Lights and/or media players the dial controls after this button was pressed. Leave empty to keep the dial on its current mode.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain:
+                    - light
+                    - media_player
+        b3_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        b3_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        b3_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        b3_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        b3_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        b3_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+    button_4:
+      name: Button 4 (four dots)
+      icon: mdi:numeric-4-circle
+      collapsed: true
+      input:
+        b4_dial_targets:
+          name: Dial controls
+          description: Lights and/or media players the dial controls after this button was pressed. Leave empty to keep the dial on its current mode.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain:
+                    - light
+                    - media_player
+        b4_short_conditions:
+          name: Short press - conditions
+          description: Optional. All must pass for the short press action to run.
+          default: []
+          selector:
+            condition: {}
+        b4_short_action:
+          name: Short press - action
+          description: Single press (fires ~0.3 s after release, once ZHA is sure it was not a double press).
+          default: []
+          selector:
+            action: {}
+        b4_double_conditions:
+          name: Double press - conditions
+          description: Optional. All must pass for the double press action to run.
+          default: []
+          selector:
+            condition: {}
+        b4_double_action:
+          name: Double press - action
+          description: Two quick presses.
+          default: []
+          selector:
+            action: {}
+        b4_long_conditions:
+          name: Long press - conditions
+          description: Optional. All must pass for the long press action to run.
+          default: []
+          selector:
+            condition: {}
+        b4_long_action:
+          name: Long press - action
+          description: Fires once when the hold is detected (~1 s). Repeats while held are ignored.
+          default: []
+          selector:
+            action: {}
+
+# queued: fast dial steps are applied one after another, none get lost.
+mode: queued
+max: 20
+max_exceeded: silent
+
+variables:
+  mode_helper: !input mode_helper
+  dial_targets:
+    - !input b1_dial_targets
+    - !input b2_dial_targets
+    - !input b3_dial_targets
+    - !input b4_dial_targets
+  brightness_speed: !input brightness_speed
+  volume_speed: !input volume_speed
+  max_volume: !input max_volume
+  dim_to_off: !input dim_to_off
+
+triggers:
+  - trigger: event
+    id: dial
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: step_with_on_off
+  - trigger: event
+    id: b1_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_1_short_release
+  - trigger: event
+    id: b1_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_1_double_press
+  - trigger: event
+    id: b1_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_1_hold
+  - trigger: event
+    id: b2_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_2_short_release
+  - trigger: event
+    id: b2_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_2_double_press
+  - trigger: event
+    id: b2_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_2_hold
+  - trigger: event
+    id: b3_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_3_short_release
+  - trigger: event
+    id: b3_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_3_double_press
+  - trigger: event
+    id: b3_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_3_hold
+  - trigger: event
+    id: b4_short
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_4_short_release
+  - trigger: event
+    id: b4_double
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_4_double_press
+  - trigger: event
+    id: b4_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: button_4_hold
+
+conditions:
+  # ZHA repeats the hold event while a button stays down. The first one keeps its
+  # run alive until release, so a hold that arrives during a run is a repeat.
+  - condition: template
+    value_template: >-
+      {{ not trigger.id.endswith('_long')
+         or this.attributes.current | default(0) | int(0) == 0 }}
+  # transition_time 8 is not the dial: the switch also sends it on a long press.
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'dial'
+         or trigger.event.data.params.transition_time | default(4) | int(4) != 8 }}
+
+actions:
+  # Drop events that had to wait behind a long-running action.
+  - condition: template
+    value_template: "{{ (now() - trigger.event.time_fired).total_seconds() < 2 }}"
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: dial
+        sequence:
+          - variables:
+              mode_index: >-
+                {% set options = state_attr(mode_helper, 'options') or [] %}
+                {{ options.index(states(mode_helper)) if states(mode_helper) in options else 0 }}
+              # Signed step: a slow click is 8, a fast turn up to 255.
+              step: >-
+                {% set p = trigger.event.data.params %}
+                {% set down = p.step_mode | string in ['1', 'StepMode.Down', 'Down'] %}
+                {{ p.step_size | int(0) * (-1 if down else 1) }}
+          - repeat:
+              for_each: "{{ dial_targets[mode_index] if mode_index < 4 else [] }}"
+              sequence:
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: >-
+                            {{ repeat.item.startswith('light.')
+                               and (is_state(repeat.item, 'on')
+                                    or (is_state(repeat.item, 'off') and step > 0)) }}
+                      sequence:
+                        - variables:
+                            level: >-
+                              {{ (state_attr(repeat.item, 'brightness') | int(0)
+                                  + step * brightness_speed / 100) | round(0) | int }}
+                        - if:
+                            - condition: template
+                              value_template: "{{ level < 1 and dim_to_off }}"
+                          then:
+                            - action: light.turn_off
+                              continue_on_error: true
+                              target:
+                                entity_id: "{{ repeat.item }}"
+                          else:
+                            - action: light.turn_on
+                              continue_on_error: true
+                              target:
+                                entity_id: "{{ repeat.item }}"
+                              data:
+                                brightness: "{{ [1, [level, 255] | min] | max }}"
+                                transition: 0.3
+                    - conditions:
+                        - condition: template
+                          value_template: >-
+                            {{ repeat.item.startswith('media_player.')
+                               and state_attr(repeat.item, 'volume_level') is not none }}
+                      sequence:
+                        - action: media_player.volume_set
+                          continue_on_error: true
+                          target:
+                            entity_id: "{{ repeat.item }}"
+                          data:
+                            # The cap never lowers a volume that is already above it.
+                            volume_level: >-
+                              {% set now_at = state_attr(repeat.item, 'volume_level') | float(0) %}
+                              {% set cap = [max_volume / 100, now_at] | max %}
+                              {{ [0, [now_at + step / 255 * volume_speed / 100, cap] | min] | max | round(3) }}
+    default:
+      # A button: switch the dial mode first, then run the button's own action.
+      - variables:
+          button_index: "{{ trigger.id[1] | int - 1 }}"
+          options: "{{ state_attr(mode_helper, 'options') or [] }}"
+      - if:
+          - condition: template
+            value_template: >-
+              {{ dial_targets[button_index] | count > 0
+                 and button_index < options | count
+                 and states(mode_helper) != options[button_index] }}
+        then:
+          - action: input_select.select_option
+            continue_on_error: true
+            target:
+              entity_id: "{{ mode_helper }}"
+            data:
+              option: "{{ options[button_index] }}"
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: b1_short
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b1_short_conditions
+                then: !input b1_short_action
+          - conditions:
+              - condition: trigger
+                id: b1_double
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b1_double_conditions
+                then: !input b1_double_action
+          - conditions:
+              - condition: trigger
+                id: b1_long
+            sequence:
+              - parallel:
+                  - sequence:
+                      - if:
+                          - condition: and
+                            conditions: !input b1_long_conditions
+                        then: !input b1_long_action
+                  # Keep this run alive until release, so repeats are ignored.
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: zha_event
+                        event_data:
+                          device_id: !input remote
+                          command: button_1_long_release
+                    timeout: "00:00:30"
+                    continue_on_timeout: true
+          - conditions:
+              - condition: trigger
+                id: b2_short
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b2_short_conditions
+                then: !input b2_short_action
+          - conditions:
+              - condition: trigger
+                id: b2_double
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b2_double_conditions
+                then: !input b2_double_action
+          - conditions:
+              - condition: trigger
+                id: b2_long
+            sequence:
+              - parallel:
+                  - sequence:
+                      - if:
+                          - condition: and
+                            conditions: !input b2_long_conditions
+                        then: !input b2_long_action
+                  # Keep this run alive until release, so repeats are ignored.
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: zha_event
+                        event_data:
+                          device_id: !input remote
+                          command: button_2_long_release
+                    timeout: "00:00:30"
+                    continue_on_timeout: true
+          - conditions:
+              - condition: trigger
+                id: b3_short
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b3_short_conditions
+                then: !input b3_short_action
+          - conditions:
+              - condition: trigger
+                id: b3_double
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b3_double_conditions
+                then: !input b3_double_action
+          - conditions:
+              - condition: trigger
+                id: b3_long
+            sequence:
+              - parallel:
+                  - sequence:
+                      - if:
+                          - condition: and
+                            conditions: !input b3_long_conditions
+                        then: !input b3_long_action
+                  # Keep this run alive until release, so repeats are ignored.
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: zha_event
+                        event_data:
+                          device_id: !input remote
+                          command: button_3_long_release
+                    timeout: "00:00:30"
+                    continue_on_timeout: true
+          - conditions:
+              - condition: trigger
+                id: b4_short
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b4_short_conditions
+                then: !input b4_short_action
+          - conditions:
+              - condition: trigger
+                id: b4_double
+            sequence:
+              - if:
+                  - condition: and
+                    conditions: !input b4_double_conditions
+                then: !input b4_double_action
+          - conditions:
+              - condition: trigger
+                id: b4_long
+            sequence:
+              - parallel:
+                  - sequence:
+                      - if:
+                          - condition: and
+                            conditions: !input b4_long_conditions
+                        then: !input b4_long_action
+                  # Keep this run alive until release, so repeats are ignored.
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: zha_event
+                        event_data:
+                          device_id: !input remote
+                          command: button_4_long_release
+                    timeout: "00:00:30"
+                    continue_on_timeout: true
