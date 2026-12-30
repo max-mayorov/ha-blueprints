@@ -1,0 +1,318 @@
+blueprint:
+  name: ZHA - Philips Hue Dimmer Switch v2 (RWL022) - media player
+  description: >-
+    Control a media player with a Philips Hue Dimmer Switch v2 (RWL022) paired
+    with ZHA.
+
+    On: press = play/pause, double press = previous track.
+    Off / Hue: press = play/pause, double press = next track.
+    Brighten / Dim: volume up / down, one step per press.
+
+    Holding a button runs its own list of actions, for example starting a playlist
+    from Music Assistant or Sonos. It runs once per hold.
+  domain: automation
+  author: Max
+  source_url: https://github.com/max-mayorov/ha-blueprints/blob/main/blueprints/automation/hue_dimmer_rwl022_zha_media_player.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    remote:
+      name: Remote
+      description: The Hue Dimmer Switch v2 (RWL022) paired with ZHA.
+      selector:
+        device:
+          filter:
+            - integration: zha
+              model: RWL022
+    player:
+      name: Media player
+      description: >-
+        The player for play/pause, tracks and volume. If a speaker has both a Sonos
+        and a Music Assistant entity, pick the one your playlists start on.
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    volume_step:
+      name: Volume step
+      description: Volume change per press of Brighten or Dim.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          step: 1
+          unit_of_measurement: "%"
+    long_press:
+      name: Long press actions
+      icon: mdi:playlist-play
+      description: >-
+        For a playlist, add "Music Assistant: Play media" or, for Sonos, "Media
+        player: Play media". Several actions run one after another.
+      input:
+        on_long_action:
+          name: On button
+          description: Runs once when the hold is detected (~1 s).
+          default: []
+          selector:
+            action: {}
+        up_long_action:
+          name: Brighten button (up)
+          description: Runs once when the hold is detected (~1 s).
+          default: []
+          selector:
+            action: {}
+        down_long_action:
+          name: Dim button (down)
+          description: Runs once when the hold is detected (~1 s).
+          default: []
+          selector:
+            action: {}
+        off_long_action:
+          name: Off / Hue button
+          description: Runs once when the hold is detected (~1 s).
+          default: []
+          selector:
+            action: {}
+
+# single: a press arriving while an action is still running is ignored.
+# This is also what swallows the repeated hold events during a long press.
+mode: single
+max_exceeded: silent
+
+variables:
+  player: !input player
+  volume_step: !input volume_step
+
+triggers:
+  - trigger: event
+    id: play_pause
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_short_release
+  - trigger: event
+    id: play_pause
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_short_release
+  - trigger: event
+    id: previous
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_double_press
+  - trigger: event
+    id: next
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_double_press
+  # ZHA merges quick presses into one event, so each counts as several steps.
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_short_release
+    variables:
+      steps: 1
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_double_press
+    variables:
+      steps: 2
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_triple_press
+    variables:
+      steps: 3
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_quadruple_press
+    variables:
+      steps: 4
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_quintuple_press
+    variables:
+      steps: 5
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_short_release
+    variables:
+      steps: -1
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_double_press
+    variables:
+      steps: -2
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_triple_press
+    variables:
+      steps: -3
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_quadruple_press
+    variables:
+      steps: -4
+  - trigger: event
+    id: volume
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_quintuple_press
+    variables:
+      steps: -5
+  - trigger: event
+    id: on_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: on_hold
+  - trigger: event
+    id: up_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: up_hold
+  - trigger: event
+    id: down_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: down_hold
+  - trigger: event
+    id: off_long
+    event_type: zha_event
+    event_data:
+      device_id: !input remote
+      command: off_hold
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: play_pause
+        sequence:
+          - action: media_player.media_play_pause
+            target:
+              entity_id: !input player
+      - conditions:
+          - condition: trigger
+            id: previous
+        sequence:
+          - action: media_player.media_previous_track
+            target:
+              entity_id: !input player
+      - conditions:
+          - condition: trigger
+            id: next
+        sequence:
+          - action: media_player.media_next_track
+            target:
+              entity_id: !input player
+      - conditions:
+          - condition: trigger
+            id: volume
+          # No volume is reported while the player is off or unavailable.
+          - condition: template
+            value_template: "{{ state_attr(player, 'volume_level') is number }}"
+        sequence:
+          - action: media_player.volume_set
+            target:
+              entity_id: !input player
+            data:
+              volume_level: >-
+                {{ [0, [1, state_attr(player, 'volume_level')
+                + steps * volume_step / 100] | min] | max | round(2) }}
+      - conditions:
+          - condition: trigger
+            id: on_long
+        sequence:
+          - parallel:
+              - sequence: !input on_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'on_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: on_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: up_long
+        sequence:
+          - parallel:
+              - sequence: !input up_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'up_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: up_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: down_long
+        sequence:
+          - parallel:
+              - sequence: !input down_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'down_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: down_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
+      - conditions:
+          - condition: trigger
+            id: off_long
+        sequence:
+          - parallel:
+              - sequence: !input off_long_action
+              # Keep this run alive until the button is released so the
+              # repeated 'off_hold' events are dropped (mode: single).
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: zha_event
+                    event_data:
+                      device_id: !input remote
+                      command: off_long_release
+                timeout: "00:00:30"
+                continue_on_timeout: true
